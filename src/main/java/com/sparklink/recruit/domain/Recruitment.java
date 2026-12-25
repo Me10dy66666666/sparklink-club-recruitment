@@ -71,7 +71,7 @@ public class Recruitment {
      * 岗位仅在状态为 OPEN 且未超过截止日（含当日）时接受报名。
      */
     public boolean isAccepting(LocalDate today) {
-        return status == RecruitmentStatus.OPEN;
+        return status == RecruitmentStatus.OPEN && !deadline.isBefore(today);
     }
 
     public void updateDetails(String title, String description, String requirements, int quota, LocalDate deadline, Instant now) {

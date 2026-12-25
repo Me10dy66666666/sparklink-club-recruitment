@@ -186,7 +186,7 @@ ISSUES []
 
 | 记录 | 工作流运行 | 结果 |
 | --- | --- | --- |
-| 首次主分支运行（缺陷版本） | __CI_FAIL_RUN__ | `lint` 通过；`test` 在 `RecruitmentTest` 等失败（共 6 处断言失败）；`build`、`deploy` 被跳过，线上仍为上一版本 |
+| 首次主分支运行（缺陷版本） | __CI_FAIL_RUN__ | `lint` 通过；`test` 失败：27 条测试中 5 条失败（`RecruitmentTest`、`AiQaServiceTest`、`ApiIntegrationTest`）；`build`、`deploy` 被跳过，线上仍为上一版本 |
 | 修复后主分支运行 | __CI_OK_RUN__ | `lint → test（27/27）→ build（jar + Docker 镜像）→ deploy（自托管 Runner 构建并启动、/health UP）` 全部通过 |
 | 失败截图 | `docs/screenshots/10-ci-failed.png` | 红色失败步骤与跳过状态 |
 | 成功截图 | `docs/screenshots/11-ci-success.png` | 四个任务全绿，含部署日志 |

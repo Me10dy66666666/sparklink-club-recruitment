@@ -1,0 +1,13 @@
+来源: GitHub Actions run 51829693887 / job test (id 160235662740)
+命令: mvn -B -ntp test
+结果: 27 条测试中 5 条失败，build 与 deploy 被跳过
+
+Expecting value to be false but was true
+[ERROR]   RecruitmentTest.openRecruitmentAfterDeadlineMustNotAcceptApplications:32 
+Expecting value to be false but was true
+[ERROR]   AiQaServiceTest.deadlineQuestionOnlyListsAcceptingRecruitments:52 
+[ERROR]   AiQaServiceTest.zeroBasisQuestionUsesRealRequirementsAndCitesGuitarClub:43 
+[ERROR]   ApiIntegrationTest.publicCatalogAndHealthWork:60 
+[ERROR]   ApiIntegrationTest.studentApplicationLifecycleWorks:218 Status expected:<409> but was:<201>
+[ERROR] Tests run: 27, Failures: 5, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.1.2:test (default-test) on project sparklink: There are test failures.
