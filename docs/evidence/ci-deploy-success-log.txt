@@ -1,0 +1,64 @@
+来源: GitHub Actions run 51830897022 / job deploy (id 160240081453)
+命令: docker compose up -d --build --remove-orphans; poll /health; smoke /api/clubs
+
+Tagged current image as sparklink:previous for rollback.
+ Image sparklink:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 859B done
+#1 DONE 0.0s
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 954B done
+#2 DONE 0.0s
+#3 [internal] load metadata for docker.m.daocloud.io/library/eclipse-temurin:17-jre
+#3 DONE 0.0s
+#4 [internal] load metadata for docker.m.daocloud.io/library/maven:3.9-eclipse-temurin-17
+#4 DONE 0.2s
+#5 [internal] load .dockerignore
+#5 transferring context: 199B done
+#5 DONE 0.0s
+#6 [stage-1 1/4] FROM docker.m.daocloud.io/library/eclipse-temurin:17-jre@sha256:7b3f930567d8ba7b2abb76dda6a57a4ee8d626e561358e59913dd10a86284acf
+#6 resolve docker.m.daocloud.io/library/eclipse-temurin:17-jre@sha256:7b3f930567d8ba7b2abb76dda6a57a4ee8d626e561358e59913dd10a86284acf 0.0s done
+#6 DONE 0.0s
+#7 [build 1/6] FROM docker.m.daocloud.io/library/maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584
+#7 resolve docker.m.daocloud.io/library/maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584 0.0s done
+#7 DONE 0.0s
+#8 [internal] load build context
+#8 transferring context: 6.45kB 0.0s done
+#8 DONE 0.0s
+#9 [build 5/6] COPY src src
+#9 CACHED
+#10 [stage-1 2/4] WORKDIR /app
+#10 CACHED
+#11 [build 2/6] WORKDIR /workspace
+#11 CACHED
+#12 [build 6/6] RUN mvn -B -ntp -DskipTests package
+#12 CACHED
+#13 [stage-1 3/4] RUN groupadd --system --gid 10001 sparklink     && useradd --uid 10001 --gid sparklink --no-create-home --shell /usr/sbin/nologin sparklink
+#13 CACHED
+#14 [build 3/6] COPY pom.xml .
+#14 CACHED
+#15 [build 4/6] COPY config/checkstyle config/checkstyle
+#15 CACHED
+#16 [stage-1 4/4] COPY --from=build /workspace/target/sparklink.jar /app/sparklink.jar
+#16 CACHED
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:3545359d6c16fea15f8da499a5c185e1a6285e7ad3821f1cd8823e1afd0a3bd1 done
+#17 exporting config sha256:d86801adb225f72195de5a82867b93537cbf4b2a6a34318602577fdb452f7bb2 done
+#17 exporting attestation manifest sha256:75b432a74a1076f640282bb2b7061de4b50f5a0d74918060e264a918ececdb10
+#17 exporting attestation manifest sha256:75b432a74a1076f640282bb2b7061de4b50f5a0d74918060e264a918ececdb10 0.0s done
+#17 exporting manifest list sha256:7e5414b11055ebcb630c4bd76c2e47abffd7f3e353b4123787b99081bb0d2956 done
+#17 naming to docker.io/library/sparklink:local done
+#17 unpacking to docker.io/library/sparklink:local 0.0s done
+#17 DONE 0.1s
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image sparklink:local Built 
+ Container sparklink-mysql Running 
+ Container sparklink-app Recreate 
+ Container sparklink-app Recreated 
+ Container sparklink-mysql Waiting 
+ Container sparklink-mysql Healthy 
+ Container sparklink-app Starting 
+ Container sparklink-app Started 
+Health check passed: {"status":"UP","service":"sparklink","version":"1.0.0","timestamp":"2026-12-25T18:44:17.177043982Z","uptimeSeconds":1,"checks":{"database":"UP","ai":"FALLBACK_ONLY"}}

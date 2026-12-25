@@ -181,14 +181,15 @@ ISSUES []
 | 流水线真实失败 | 提交带截止日缺陷的版本（测试已断言正确行为）→ Actions `test` 失败，`build/deploy` 跳过 | 修复 `isAccepting` 后重新提交，同一工作流全绿并自动部署；失败与成功记录均保留在 GitHub Actions（见下表） |
 | 自动部署凭据 | GitHub 托管 Runner 无法访问本机 Docker | 在仓库注册自托管 Windows Runner（标签 `self-hosted, windows, sparklink-deploy`）；数据库口令写入 GitHub Repository Secrets，在 Runner 上生成被忽略的 `.env`；部署任务只允许 `push` 到 `main`，PR 不触发 |
 | 回滚缺少上一版本 | 直接覆盖 `sparklink:local` 无法回退 | 部署前先 `docker tag sparklink:local sparklink:previous`；健康检查失败自动回滚，另提供 `scripts/rollback.sh` |
+| Cloudflare 快速隧道 429 | `cloudflared tunnel --url` 返回 `quick tunnel provisioning failed with status 429` | 共享出口被限流；改用 Pinggy 免费 SSH 反向隧道（HTTPS，60 分钟有效），并如实写入 README 与报告 |
 | 部署脚本被 PowerShell 误杀 | 首次自动部署运行 51830041556 中 lint/test/build 全绿，deploy 在第一次 `curl` 重试时抛 `NativeCommandError` 退出；容器随后实际健康 | PowerShell 5.1 在 `ErrorActionPreference=Stop` 下把重定向 stderr 当终止错误；改用 `Continue` + 显式检查 `$LASTEXITCODE`，重新提交后部署成功 |
 
 **真实运行记录**
 
 | 记录 | 工作流运行 | 结果 |
 | --- | --- | --- |
-| 首次主分支运行（缺陷版本） | __CI_FAIL_RUN__ | `lint` 通过；`test` 失败：27 条测试中 5 条失败（`RecruitmentTest`、`AiQaServiceTest`、`ApiIntegrationTest`）；`build`、`deploy` 被跳过，线上仍为上一版本 |
-| 修复后主分支运行 | __CI_OK_RUN__ | `lint → test（27/27）→ build（jar + Docker 镜像）→ deploy（自托管 Runner 构建并启动、/health UP）` 全部通过 |
+| 首次主分支运行（缺陷版本） | https://github.com/Me10dy66666666/sparklink-club-recruitment/actions/runs/51829693887 | `lint` 通过；`test` 失败：27 条测试中 5 条失败（`RecruitmentTest`、`AiQaServiceTest`、`ApiIntegrationTest`）；`build`、`deploy` 被跳过，线上仍为上一版本 |
+| 修复后主分支运行 | https://github.com/Me10dy66666666/sparklink-club-recruitment/actions/runs/51830897022 | `lint → test（27/27）→ build（jar + Docker 镜像）→ deploy（自托管 Runner 构建并启动、/health UP）` 全部通过 |
 | 失败截图 | `docs/screenshots/10-ci-failed.png` | 红色失败步骤与跳过状态 |
 | 成功截图 | `docs/screenshots/11-ci-success.png` | 四个任务全绿，含部署日志 |
 
@@ -196,7 +197,7 @@ ISSUES []
 
 - **采纳**：`needs` 依赖链、仅 main 自动部署、Secrets 注入、部署前打回滚标签、部署后 `/health` 轮询与冒烟、失败自动回滚。
 - **修改**：GitHub 托管 Runner 跑 lint/test/build，只有 deploy 用自托管 Runner，避免公开仓库的 Fork PR 直接占用本机执行任意代码（同时 deploy 仅在 main push 时触发）。
-- **放弃**：不把 `.env` 放到仓库或 Runner 工作目录中提交；不将 Cloudflare Quick Tunnel 写进流水线（隧道 URL 每次变化，由主机侧守护进程维护，文档如实说明其临时性）。
+- **放弃**：不把 `.env` 放到仓库或 Runner 工作目录中提交；不将公网隧道写进流水线（免费隧道 URL 每次变化，由主机侧进程维护，文档如实说明其 60 分钟有效期与首次 Enter site 提示）。
 - **验证**：真实公网访问首页、`/health`、登录与 AI 问答；`docker compose restart app` 后报名/审核数据仍在（MySQL 卷持久化）。
 
 ---

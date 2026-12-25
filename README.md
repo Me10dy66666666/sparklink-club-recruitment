@@ -3,12 +3,12 @@
 > 把热爱，招进同一束光里。  
 > 一个基于 **Java / Spring Boot + MySQL + 原生 JavaScript** 的高校社团招新平台，内置可降级的招新问答 Agent，并用 **Docker Compose + GitHub Actions** 跑通从提交到上线的完整 CI/CD 流程。
 
-- **系统线上地址（HTTPS）**：__PUBLIC_URL__
+- **系统线上地址（HTTPS）**：https://wgxwn-183-36-200-151.run.pinggy-free.link
 - **Git 仓库地址**：<https://github.com/Me10dy66666666/sparklink-club-recruitment>
-- **健康检查**：__PUBLIC_URL__/health
+- **健康检查**：https://wgxwn-183-36-200-151.run.pinggy-free.link/health
 - **实训方向**：校园服务 · 社团招新
 
-> 公网入口由 Cloudflare Quick Tunnel 将 HTTPS 流量转发至本机 Docker Compose 生产环境（`sparklink-app:8080`）。生产环境由自托管 GitHub Actions Runner 在 `main` 分支流水线全部通过后自动执行 `docker compose up -d --build` 部署；MySQL 数据位于命名卷 `sparklink_mysql_data`。若隧道进程停止，本机 `http://localhost:8080` 仍可访问，按[部署章节](#部署与回滚)重新启动隧道即可。
+> 公网入口由 Pinggy 免费 SSH 反向隧道（HTTPS 终止）转发至本机 Docker Compose 生产环境（`sparklink-app:8080`）；免费隧道单次有效期为 60 分钟，首次在浏览器打开需点击一次「Enter site」，到期后重新启动隧道即可获得新地址。生产环境由自托管 GitHub Actions Runner 在 `main` 分支流水线全部通过后自动执行 `docker compose up -d --build` 部署；MySQL 数据位于命名卷 `sparklink_mysql_data`。若隧道进程停止，本机 `http://localhost:8080` 仍可访问，按[部署章节](#部署与回滚)重新启动隧道即可。
 
 ---
 
@@ -67,7 +67,7 @@
 | 后端接口 | Java 17 + Spring Boot 3.2.5 + Spring Security 6 + Spring Data JPA + Bean Validation | REST + JSON；Session/CSRF；统一异常处理 |
 | 数据库 | MySQL 8.0（生产/Docker）；H2 2.x MySQL 模式（本地默认与测试） | `mysql_data` 命名卷持久化，重启容器数据仍在 |
 | AI Agent | 自研检索 + OpenAI 兼容 `/chat/completions` + 本地知识库兜底 | `java.net.http.HttpClient`，超时、熔断、限流全部服务端执行 |
-| 部署 | Docker 多阶段构建 + Docker Compose；Cloudflare Tunnel 提供公网 HTTPS | 基础镜像默认走国内镜像源，可用构建参数覆盖 |
+| 部署 | Docker 多阶段构建 + Docker Compose；Pinggy SSH 反向隧道提供公网 HTTPS | 基础镜像默认走国内镜像源，可用构建参数覆盖 |
 | CI/CD | GitHub Actions（lint → test → build → deploy） + 自托管 Windows Runner | 主分支通过后自动部署；健康检查失败自动回滚 |
 | 代码质量 | Checkstyle 9.3 + JUnit 5 + MockMvc + AssertJ + `node --check` | 27 条自动化测试全部接入 CI |
 
@@ -75,7 +75,7 @@
 
 ```mermaid
 flowchart LR
-    U[浏览器<br/>学生 / 社团管理员 / 访客] -->|HTTPS| T[Cloudflare Quick Tunnel]
+    U[浏览器<br/>学生 / 社团管理员 / 访客] -->|HTTPS| T[Pinggy 免费 SSH 隧道]
     T -->|http://127.0.0.1:8080| A
 
     subgraph DockerHost["Docker Compose 生产环境（本机）"]
@@ -278,14 +278,15 @@ LLM_RATE_LIMIT_PER_MINUTE=15
 | 失败阻断 | `deploy` 的 `needs` 包含 `lint/test/build`，任一失败或跳过则不会部署；健康检查失败自动回滚到 `sparklink:previous` 并让任务失败 |
 | 回滚 | 自动：流水线健康检查失败时回滚；手动：`bash scripts/rollback.sh` |
 
-**公网 HTTPS 隧道（Cloudflare Quick Tunnel）启动方式**：
+**公网 HTTPS 隧道（Pinggy 免费 SSH 隧道）启动方式**：
 
 ```bash
-# 本机 Docker 生产环境已监听 127.0.0.1:8080
-cloudflared tunnel --url http://127.0.0.1:8080 --no-autoupdate
+# 本机 Docker 生产环境已监听 127.0.0.1:8080；执行后终端会打印 https://xxx.pinggy-free.link 公网地址
+ssh -p 443 -o StrictHostKeyChecking=no -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+  -R0:localhost:8080 a.pinggy.io
 ```
 
-当前公网地址记录在本文顶部与实训报告中。Quick Tunnel 不要求账号，但地址会随隧道重启变化；若需要长期固定域名，可替换为自有域名的 Cloudflare Named Tunnel 或云服务器反向代理，无需修改应用代码。
+当前公网地址记录在本文顶部与实训报告中，启动时间为 2026-12-26 02:58（UTC+8）。该免费隧道无需账号、全程 HTTPS，但单次有效期约 60 分钟，且浏览器首次访问会出现免费隧道提示页，点击「Enter site」后即进入系统（后续同一浏览器不再提示）。隧道到期或进程退出后重新执行上方命令即可，新地址需同步更新到本文顶部与报告；若需要长期固定域名，可替换为自有域名的 Cloudflare Named Tunnel 或云服务器反向代理，无需修改应用代码。
 
 ---
 
@@ -297,7 +298,7 @@ cloudflared tunnel --url http://127.0.0.1:8080 --no-autoupdate
 
 **已知限制**
 
-- 公网入口为 Quick Tunnel，依赖本机开机、Docker Desktop 与隧道进程运行；不具备云服务器级 SLA。
+- 公网入口为 Pinggy 免费 SSH 隧道（单次约 60 分钟有效、首次浏览器访问需点击 Enter site），依赖本机开机、Docker Desktop 与隧道进程运行；不具备云服务器级 SLA。
 - 公网演示未配置真实大模型密钥，默认展示本地知识库兜底；真实大模型路径由集成测试与可配置接口保证。
 - 数据库结构由 Hibernate `ddl-auto=update` 维护，适合课程项目；生产级演进建议引入 Flyway 迁移。
 - 未实现邮件/短信通知、图片上传、面试排期；这些列在后续迭代方向中。

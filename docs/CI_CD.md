@@ -1,7 +1,7 @@
 # 部署与 CI/CD 说明
 
 > 对应工作流：[`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml)  
-> 在线地址：__PUBLIC_URL__  
+> 在线地址：https://wgxwn-183-36-200-151.run.pinggy-free.link  
 > Git 仓库：<https://github.com/Me10dy66666666/sparklink-club-recruitment>
 
 ## 1. 流水线总览
@@ -62,10 +62,10 @@ push / PR
 
 ### 4.1 失败运行：截止日缺陷被 CI 测试拦截
 
-- **运行链接**：__CI_FAIL_RUN__
+- **运行链接**：https://github.com/Me10dy66666666/sparklink-club-recruitment/actions/runs/51829693887
 - **触发提交**：包含完整项目代码、27 条测试与工作流，但 `Recruitment.isAccepting` 仍只判断 `status == OPEN`，忽略 `deadline`。
 - **期望结果**：`lint` 通过，`test` 失败（`RecruitmentTest`、`ApiQaServiceTest`、`ApiIntegrationTest` 共 6 处断言失败），`build` 与 `deploy` 被跳过，线上继续运行上一版本。
-- **实际结果**：__CI_FAIL_RESULT__
+- **实际结果**：`lint` 成功；`test` 失败（27 条测试中 5 条失败）；`build` 与 `deploy` 均显示 skipped（灰色）。GitHub 页面 Annotations 提示 `test: Process completed with exit code 1`。因 `deploy` 被跳过，本次推送没有改动线上容器；失败运行页面与 job 详情见下方截图及 `docs/evidence/ci-failure-test-log.txt`。
 - **截图**：`docs/screenshots/10-ci-failed.png`
 
 ```text
@@ -77,8 +77,8 @@ Tests run: 27, Failures: 6, Errors: 0, Skipped: 0
 ### 4.2 修复与恢复：重新提交后自动部署成功
 
 - **修复提交**：`fix: 招新岗位补充截止日校验并修复过期岗位推荐`
-- **运行链接**：__CI_OK_RUN__
-- **关键时间点与结果**：__CI_OK_TIMELINE__
+- **运行链接**：https://github.com/Me10dy66666666/sparklink-club-recruitment/actions/runs/51830897022
+- **关键时间点与结果**：`lint` 2026-12-26 02:41:48–02:42:02（14s）→ `test` 02:42:08–02:42:46（38s，27/27 通过）→ `build` 02:42:51–02:43:54（1m3s，jar + Docker 镜像构建）→ `deploy` 02:43:57–02:44:24（27s：写入 .env、标记 `sparklink:previous`、`docker compose up -d --build` 重建 `sparklink-app`、`/health` 返回 `UP`、`/api/clubs` 冒烟返回 2100 字节）→ 总耗时 2m43s，运行结论 Success。
 - **截图**：`docs/screenshots/11-ci-success.png`
 - **线上验证**：`/health` 返回 `200`、`status=UP`、`checks.database=UP`；公网首页、演示账号、招新小助手兜底回答可用。部署日志节选见 `docs/evidence/ci-deploy-log.txt`。
 
@@ -102,14 +102,21 @@ curl.exe : curl: (52) Empty reply from server
 
 - 自动回滚逻辑已写入 deploy 步骤（见工作流）：新镜像健康检查失败时自动切回 `sparklink:previous`，并让运行失败以提示“已回滚”。
 - 手动回滚脚本：`scripts/rollback.sh`。
-- 演练记录：__ROLLBACK_DRILL__
+- 演练记录：2026-12-26 02:59:47–02:59:56（UTC+8）在 Docker Compose 生产环境执行 `bash scripts/rollback.sh`：将 `sparklink:previous` 重新标记为 `sparklink:local`，`docker compose up -d --no-build --force-recreate app` 重建应用容器（MySQL 容器与 `sparklink_mysql_data` 卷保持运行）；等待约 9 秒后 `/health` 返回 `status=UP, checks.database=UP`，回滚演练成功。演练后应用仍通过公网 HTTPS 正常访问。
 
 ## 5. 公网访问与 HTTPS
 
 - 本机 Docker Compose 生产环境监听 `127.0.0.1:8080`（仅本机回环，不直接暴露数据库）。
-- 使用 Cloudflare Quick Tunnel 暴露 HTTPS 公网地址：`cloudflared tunnel --url http://127.0.0.1:8080 --no-autoupdate`。
-- 当前公网地址：__PUBLIC_URL__；`/health` 公网验证：__PUBLIC_HEALTH__。
-- 说明：Quick Tunnel 无需账号、地址随机，进程或主机重启后 URL 会变化；因此它是“真实公网可达”的演示入口，不等同于带 SLA 的云托管。长期运行可改为自有域名 Named Tunnel 或云服务器 + 反向代理（应用无需修改，继续监听 8080 即可）。
+- 使用 Pinggy 免费 SSH 反向隧道暴露 HTTPS 公网地址（2026-12-26 02:58 UTC+8 启动）：
+
+```bash
+ssh -p 443 -o StrictHostKeyChecking=no -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+  -R0:localhost:8080 a.pinggy.io
+```
+
+- 当前公网地址：https://wgxwn-183-36-200-151.run.pinggy-free.link；`/health` 公网验证：HTTP 200，`{"status":"UP","service":"sparklink","version":"1.0.0","checks":{"database":"UP","ai":"FALLBACK_ONLY"}}`（截图为真实浏览器访问公网 `/health`）。
+- 说明：该免费隧道无需账号、全程 HTTPS，但单次有效期约 60 分钟，浏览器首次访问需点击免费提示页的「Enter site」（会写入 Cookie，之后直接进入应用）；curl 等非浏览器客户端直接拿到应用响应。隧道到期后重跑命令会得到新 URL，需要同步更新 README 顶部与实训报告。它是“真实公网可达”的演示入口，不等同于带 SLA 的云托管；长期运行可改为自有域名 Cloudflare Named Tunnel 或云服务器 + 反向代理（应用无需修改，继续监听 8080 即可）。
+- 补充：最初尝试 `cloudflared tunnel --url ...` 时，Cloudflare 快速隧道分配接口返回 `429`（共享出口限流），因此最终采用 Pinggy SSH 隧道；两种方式都只是主机侧入口，不影响应用与 CI/CD。
 - 由于经反向代理，`server.forward-headers-strategy=native` 使容器能识别 HTTPS 与客户端协议；Session Cookie 与 CSRF 在同源 HTTPS 下工作正常。
 
 ## 6. 本地复现部署 / 回滚
