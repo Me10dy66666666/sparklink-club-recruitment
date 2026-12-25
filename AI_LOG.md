@@ -181,6 +181,7 @@ ISSUES []
 | 流水线真实失败 | 提交带截止日缺陷的版本（测试已断言正确行为）→ Actions `test` 失败，`build/deploy` 跳过 | 修复 `isAccepting` 后重新提交，同一工作流全绿并自动部署；失败与成功记录均保留在 GitHub Actions（见下表） |
 | 自动部署凭据 | GitHub 托管 Runner 无法访问本机 Docker | 在仓库注册自托管 Windows Runner（标签 `self-hosted, windows, sparklink-deploy`）；数据库口令写入 GitHub Repository Secrets，在 Runner 上生成被忽略的 `.env`；部署任务只允许 `push` 到 `main`，PR 不触发 |
 | 回滚缺少上一版本 | 直接覆盖 `sparklink:local` 无法回退 | 部署前先 `docker tag sparklink:local sparklink:previous`；健康检查失败自动回滚，另提供 `scripts/rollback.sh` |
+| 部署脚本被 PowerShell 误杀 | 首次自动部署运行 51830041556 中 lint/test/build 全绿，deploy 在第一次 `curl` 重试时抛 `NativeCommandError` 退出；容器随后实际健康 | PowerShell 5.1 在 `ErrorActionPreference=Stop` 下把重定向 stderr 当终止错误；改用 `Continue` + 显式检查 `$LASTEXITCODE`，重新提交后部署成功 |
 
 **真实运行记录**
 

@@ -82,7 +82,23 @@ Tests run: 27, Failures: 6, Errors: 0, Skipped: 0
 - **截图**：`docs/screenshots/11-ci-success.png`
 - **线上验证**：`/health` 返回 `200`、`status=UP`、`checks.database=UP`；公网首页、演示账号、招新小助手兜底回答可用。部署日志节选见 `docs/evidence/ci-deploy-log.txt`。
 
-### 4.3 回滚机制与演练
+### 4.3 补充：首次部署时被脚本细节拦下的一次真实失败
+
+修复截止日后的运行（<https://github.com/Me10dy66666666/sparklink-club-recruitment/actions/runs/51830041556>）中，`lint`、`test`（27/27）、`build` 全部成功，但 `deploy` 失败在健康检查等待循环的第一步：
+
+```text
+Container sparklink-app Started
+curl.exe : curl: (52) Empty reply from server
+    + CategoryInfo : NotSpecified: (curl: (52) Empty reply from server:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+##[error]Process completed with exit code 1.
+```
+
+- **原因**：应用刚启动时第一次 `/health` 尚未就绪是正常现象；但 Windows PowerShell 5.1 在 `$ErrorActionPreference = 'Stop'` 下，会把重定向到 `$null` 的原生命令 stderr 当成终止错误，导致重试循环在第一次尝试时就退出，应用实际上随后已健康启动（`sparklink-app Up (healthy)`，`/health status=UP`）。
+- **修复**：deploy 与 smoke 步骤改用 `$ErrorActionPreference = 'Continue'`，所有外部命令显式检查 `$LASTEXITCODE` 并在失败时 `throw`，循环重试逻辑不再被 stderr 打断。
+- **结果**：该修复提交触发的新运行（见 4.2）四阶段全部通过并完成自动部署。这次失败也被保留为真实 CI/CD 排障记录，而不是删除重跑。
+
+### 4.4 回滚机制与演练
 
 - 自动回滚逻辑已写入 deploy 步骤（见工作流）：新镜像健康检查失败时自动切回 `sparklink:previous`，并让运行失败以提示“已回滚”。
 - 手动回滚脚本：`scripts/rollback.sh`。

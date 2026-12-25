@@ -130,7 +130,9 @@ jobs:
       - name: Deploy with Docker Compose (auto rollback on health failure)
         shell: powershell
         run: |
-          $ErrorActionPreference = 'Stop'
+          # Windows PowerShell 5.1 在 ErrorActionPreference=Stop 时会把 curl.exe 写入 stderr 的正常重试当成终止错误，
+          # 这里统一用 Continue + 显式检查 $LASTEXITCODE / throw 控制流程。
+          $ErrorActionPreference = 'Continue'
           docker image inspect sparklink:local *> $null
           if ($LASTEXITCODE -eq 0) {
             docker tag sparklink:local sparklink:previous
@@ -176,6 +178,7 @@ jobs:
       - name: Smoke test public endpoints
         shell: powershell
         run: |
+          $ErrorActionPreference = 'Continue'
           $health = & curl.exe -fsS --max-time 8 http://127.0.0.1:8080/health
           if ($LASTEXITCODE -ne 0) { throw '/health is not reachable' }
           $clubs = & curl.exe -fsS --max-time 8 http://127.0.0.1:8080/api/clubs
