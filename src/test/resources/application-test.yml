@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:sparklink-test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+
+app:
+  seed:
+    enabled: true
+  ai:
+    api-key: ""
+    rate-limit-per-minute: 100
+    read-timeout-seconds: 5
+
+logging:
+  level:
+    root: WARN
+    com.sparklink.recruit: INFO

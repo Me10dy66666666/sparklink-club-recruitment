@@ -1,0 +1,31 @@
+# ---- Secrets & local environment ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+data/
+logs/
+*.log
+
+# ---- Java / Maven ----
+target/
+.mvn/timing.properties
+*.class
+*.jar
+!/.mvn/wrapper/maven-wrapper.jar
+
+# ---- IDE / OS ----
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+
+# ---- Deployment runtime ----
+.runner/
+*.pid
+*.out
