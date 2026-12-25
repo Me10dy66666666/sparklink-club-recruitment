@@ -1,0 +1,14 @@
+命令: mvn -B -ntp -Dtest=RecruitmentTest test
+时间: 2026-12-26 02:00 (UTC+8)
+结果: 4 条测试中 1 条失败，暴露 Recruitment.isAccepting 忽略截止日
+
+[INFO] Running com.sparklink.recruit.domain.RecruitmentTest
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.088 s <<< FAILURE! -- in com.sparklink.recruit.domain.RecruitmentTest
+[ERROR] com.sparklink.recruit.domain.RecruitmentTest.openRecruitmentAfterDeadlineMustNotAcceptApplications -- Time elapsed: 0.009 s <<< FAILURE!
+Expecting value to be false but was true
+	at com.sparklink.recruit.domain.RecruitmentTest.openRecruitmentAfterDeadlineMustNotAcceptApplications(RecruitmentTest.java:32)
+[ERROR]   RecruitmentTest.openRecruitmentAfterDeadlineMustNotAcceptApplications:32 
+Expecting value to be false but was true
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] BUILD FAILURE
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.1.2:test (default-test) on project sparklink: There are test failures.

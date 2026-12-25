@@ -1,0 +1,19 @@
+命令: mvn -B -ntp test（在修复截止日规则后，仍暴露检索与搜索精度问题）
+时间: 2026-12-26 02:17 (UTC+8)
+结果: 27 条测试中 2 条失败；修复匹配阈值、停用词与岗位搜索字段后全部通过
+
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   AiQaServiceTest.unrelatedQuestionFallsBackToNearestOpenRecruitments:86 
+Expecting actual:
+  "和你的问题最相关的是：
+· 「微光支教协会」去发光，而不是被照亮。正在招「社区周末课堂志愿者」，名额 20 人，2027-01-09（还剩 14 天）。要求：每周六上午可参与社区课堂；喜欢与小朋友相处；零经验可参加岗前培训。。
+想了解报名方式或截止时间，可以继续问我。"
+to contain:
+  "没有找到完全匹配" 
+[ERROR]   ApiIntegrationTest.publicCatalogAndHealthWork:74 
+Expected size: 1 but was: 2 in:
+[{"id":5,"clubId":2,"clubName":"代码星图工作室","clubBadge":"码","clubAccent":"#2B4CFF","clubCategory":"TECH","categoryLabel":"科技创新","title":"全栈开发组新成员","description":"参与校园工具类产品的需求拆解、接口开发与前端实现，使用 Java / JavaScript 完成一个真实上线的小项目。","requirements":"熟悉 Java 或 JavaScript 任一方向，或完成过完整课程设计；对 Git、接口设计有基本了解；每周可投入 4 小时以上。","quota":12,"deadline":"2027-01-07","status":"OPEN","statusLabel":"开放中","accepting":true,"daysLeft":12},{"id":6,"clubId":2,"clubName":"代码星图工作室","clubBadge":"码","clubAccent":"#2B4CFF","clubCategory":"TECH","categoryLabel":"科技创新","title":"产品与视觉设计组","description":"负责校园产品的用户调研、流程设计与界面视觉，产出可交付的原型和设计规范。","requirements":"对校园产品、交互或视觉设计感兴趣；能使用 Figma 或同类工 ... [truncated for readability]
+[INFO] 
+[ERROR] Tests run: 27, Failures: 2, Errors: 0, Skipped: 0

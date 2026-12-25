@@ -1,0 +1,42 @@
+命令: mvn -B -ntp test
+时间: 2026-12-26 02:02 (UTC+8)
+结果: 27 条测试中 6 失败 1 错误；其中 6 条由截止日缺陷引起，1 条是测试代码字段名写错（已修正）
+
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   RecruitmentTest.openRecruitmentAfterDeadlineMustNotAcceptApplications:32 
+Expecting value to be false but was true
+[ERROR]   AiQaServiceTest.deadlineQuestionOnlyListsAcceptingRecruitments:52 
+Expecting actual:
+  "帮你看了下截止时间，最近还可以报名的是：
+· 「寒假吉他打卡营」（拾光吉他社）：2026-12-23（今天截止），名额 30 人
+· 「秋季捕光计划」（显影摄影社）：2026-12-30（还剩 4 天），名额 22 人
+· 「新手体验营与校队预备队」（追风飞盘社）：2027-01-01（还剩 6 天），名额 30 人
+报名入口在「招新岗位」，建议别卡着截止日提交。"
+not to contain:
+  "寒假吉他打卡营"
+
+[ERROR]   AiQaServiceTest.unrelatedQuestionFallsBackToNearestOpenRecruitments:86 
+Expecting actual:
+  "和你的问题最相关的是：
+· 「微光支教协会」去发光，而不是被照亮。正在招「社区周末课堂志愿者」，名额 20 人，2027-01-09（还剩 14 天）。要求：每周六上午可参与社区课堂；喜欢与小朋友相处；零经验可参加岗前培训。。
+想了解报名方式或截止时间，可以继续问我。"
+to contain:
+  "没有找到完全匹配" 
+[ERROR]   AiQaServiceTest.zeroBasisQuestionUsesRealRequirementsAndCitesGuitarClub:43 
+Expecting actual:
+  "关于「拾光吉他社 · 寒假吉他打卡营」：
+招新要求：面向已报名入门班的同学；需要每天上传练习片段；愿意在群里分享进度。
+目前正在招新，名额 30 人，2026-12-23（今天截止）。
+如果有特殊情况，可以直接联系社团：招新摊：艺术楼 B103 门口 / 群号 4821 0098。"
+to contain:
+  "零基础友好" 
+[ERROR]   ApiIntegrationTest.publicCatalogAndHealthWork:71 
+expected: 2L
+ but was: 3L
+[ERROR]   ApiIntegrationTest.studentApplicationLifecycleWorks:218 Status expected:<409> but was:<201>
+[ERROR] Errors: 
+[ERROR]   ApiIntegrationTest.roleChecksAndClubIsolationAreEnforced:403->findByTitle:493 NullPointer Cannot invoke "com.fasterxml.jackson.databind.JsonNode.asText()" because the return value of "com.fasterxml.jackson.databind.JsonNode.get(String)" is null
+[INFO] 
+[ERROR] Tests run: 27, Failures: 6, Errors: 1, Skipped: 0
