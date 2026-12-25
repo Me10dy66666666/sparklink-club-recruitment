@@ -120,7 +120,7 @@
 | id | BIGINT PK | 社团 ID |
 | name | VARCHAR(80) UNIQUE | 社团名称 |
 | category | VARCHAR(30) | 枚举：`TECH` / `ART` / `SPORTS` / `PUBLIC_WELFARE` / `ACADEMIC` / `LIFESTYLE` |
-| emoji | VARCHAR(16) | 视觉标识（如 🎸） |
+| badge | VARCHAR(8) | 社团单字徽章（如“吉”“码”） |
 | accent | VARCHAR(16) | 主题色 HEX（如 `#FF6B3D`） |
 | tagline | VARCHAR(160) | 一句话口号 |
 | description | TEXT | 社团介绍 |
@@ -197,6 +197,7 @@ clubs 1 ──< recruitments 1 ──< applications >── 1 users
 | POST | `/api/auth/register` | 公开 | 注册学生：`{username, password, displayName, email}` → `201 UserView` |
 | POST | `/api/auth/login` | 公开 | 表单字段 `username`、`password`；成功 `200 UserView`，失败 `401` |
 | POST | `/api/auth/logout` | 登录 | 使会话失效，返回 `{message}` |
+| GET | `/api/auth/session` | 公开 | 登录态探测：`{authenticated, user}`，未登录返回 `authenticated=false`（前端初始化使用，避免 401 噪音） |
 | GET | `/api/auth/me` | 登录 | 当前用户信息；未登录返回 `401` |
 | GET | `/api/meta` | 公开 | 分类、状态字典、平台统计、AI 运行模式 |
 | GET | `/health` | 公开 | 应用与数据库健康状态；DB 异常返回 503 |
