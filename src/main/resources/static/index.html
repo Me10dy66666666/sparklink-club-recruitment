@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="星火招新：为高校学生社团打造的招新报名与智能问答平台，发现社团、提交报名、查看进度，还能问问招新小助手。">
+    <meta name="theme-color" content="#F6F1E7">
+    <title>星火招新 · 找到你的同频社团</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#app">跳到主要内容</a>
+
+    <div class="paper-noise" aria-hidden="true"></div>
+
+    <header class="site-header" id="site-header">
+        <div class="header-inner">
+            <a class="brand" href="#/" aria-label="星火招新首页">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+                        <path d="M16 2l3.7 8.3L28 12l-6.4 5.7L23.4 27 16 22.3 8.6 27l1.8-9.3L4 12l8.3-1.7L16 2z" fill="currentColor"/>
+                        <circle cx="16" cy="15.5" r="3.2" fill="#F6F1E7"/>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <strong>星火招新</strong>
+                    <small>SPARKLINK</small>
+                </span>
+            </a>
+
+            <nav class="main-nav" id="main-nav" aria-label="主导航"></nav>
+
+            <div class="header-actions" id="header-actions"></div>
+
+            <button class="menu-toggle" id="menu-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <nav class="mobile-nav" id="mobile-nav" aria-label="移动端导航" hidden></nav>
+    </header>
+
+    <main id="app" tabindex="-1">
+        <div class="boot-screen" aria-live="polite">
+            <div class="boot-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="34" height="34" fill="none">
+                    <path d="M16 2l3.7 8.3L28 12l-6.4 5.7L23.4 27 16 22.3 8.6 27l1.8-9.3L4 12l8.3-1.7L16 2z" fill="currentColor"/>
+                </svg>
+            </div>
+            <p class="boot-title">正在布置招新摊位</p>
+            <p class="boot-sub">社团手册翻到第一页，马上就好。</p>
+            <div class="boot-bar"><span></span></div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a class="brand brand-footer" href="#/">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+                            <path d="M16 2l3.7 8.3L28 12l-6.4 5.7L23.4 27 16 22.3 8.6 27l1.8-9.3L4 12l8.3-1.7L16 2z" fill="currentColor"/>
+                        </svg>
+                    </span>
+                    <span class="brand-text"><strong>星火招新</strong><small>SPARKLINK</small></span>
+                </a>
+                <p>把热爱，招进同一束光里。一个为高校社团招新而做的轻量 Web 产品。</p>
+            </div>
+            <div class="footer-col">
+                <h4>逛逛</h4>
+                <a href="#/clubs">社团广场</a>
+                <a href="#/recruitments">招新岗位</a>
+                <a href="#/assistant">招新小助手</a>
+                <a href="#/me">我的报名</a>
+            </div>
+            <div class="footer-col">
+                <h4>项目</h4>
+                <a href="https://github.com/Me10dy66666666/sparklink-club-recruitment" target="_blank" rel="noopener noreferrer">GitHub 源码仓库</a>
+                <a href="/health" target="_blank" rel="noopener noreferrer">健康检查 /health</a>
+                <a href="#/me">学生演示账号</a>
+                <a href="#/admin">社团工作台</a>
+            </div>
+            <div class="footer-note">
+                <span class="footer-sticker">Spring Boot · MySQL · Docker · GitHub Actions</span>
+                <p>课程综合实训作品 · 2026</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 星火招新 SparkLink</span>
+            <span>认真招新，也认真对待每一份喜欢。</span>
+        </div>
+    </footer>
+
+    <button class="assistant-fab" id="assistant-fab" type="button" data-action="open-assistant" aria-label="打开招新小助手">
+        <span class="fab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/>
+                <path d="M8 11h.01M12 11h.01M16 11h.01"/>
+            </svg>
+        </span>
+        <span class="fab-label">问小助手</span>
+    </button>
+
+    <div id="modal-root"></div>
+    <div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+
+    <script src="/app.js" defer></script>
+</body>
+</html>
