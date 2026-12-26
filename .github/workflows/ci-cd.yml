@@ -107,7 +107,7 @@ jobs:
       GIT_CONFIG_KEY_1: 'https.proxy'
       GIT_CONFIG_VALUE_1: ''
       GIT_CONFIG_KEY_2: 'http.curloptResolve'
-      GIT_CONFIG_VALUE_2: 'github.com:443:20.205.243.166'
+      GIT_CONFIG_VALUE_2: 'github.com:443:20.27.177.113'
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
