@@ -96,6 +96,16 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, windows, sparklink-deploy]
     timeout-minutes: 25
+    # 自托管 Runner 上残留的全局 git 代理可能已失效，且本地 DNS 对 github.com 的解析不稳定。
+    # 以下 GIT_CONFIG_* 只对该 job 生效：清空代理配置，并固定一个实测可达的 GitHub 接入 IP。
+    env:
+      GIT_CONFIG_COUNT: '3'
+      GIT_CONFIG_KEY_0: 'http.proxy'
+      GIT_CONFIG_VALUE_0: ''
+      GIT_CONFIG_KEY_1: 'https.proxy'
+      GIT_CONFIG_VALUE_1: ''
+      GIT_CONFIG_KEY_2: 'http.curloptResolve'
+      GIT_CONFIG_VALUE_2: 'github.com:443:20.205.243.166'
     steps:
       - name: Checkout source
         uses: actions/checkout@v4

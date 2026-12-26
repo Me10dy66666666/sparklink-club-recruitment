@@ -57,6 +57,7 @@ push / PR
 - 作用：GitHub 托管 Runner 无法访问本机 Docker Desktop，故只有 `deploy` job 使用自托管 Runner；lint / test / build 仍在 GitHub 托管 Runner 完成。
 - 安全边界：`deploy` 仅在 `push` 到 `main` 且 lint/test/build 全绿时触发；不会在来自 Fork 的 Pull Request 上运行自托管代码；Secrets 只在 deploy 步骤注入。
 - 部署目录：Runner `_work/sparklink-club-recruitment/sparklink-club-recruitment`（`actions/checkout` 自动检出）。
+- 网络注意：Runner 机器的用户级 git 配置曾指向一个已停止的本机代理（`http.proxy=127.0.0.1:7897`），且本地 DNS 对 github.com 的解析时好时坏，导致运行 #5 在 deploy 的 `Checkout source` 步骤失败（`Failed to connect to github.com:443 over proxy 127.0.0.1`）。已在 deploy job 中通过 `GIT_CONFIG_COUNT/KEY/VALUE` 环境变量仅对该 job 清空代理，并用 `http.curloptResolve` 固定一个实测可达的 GitHub 接入 IP；不修改机器全局配置，也不影响 GitHub 托管 Runner 上的 lint/test/build。
 
 ## 4. 失败阻断与修复记录（真实运行）
 
