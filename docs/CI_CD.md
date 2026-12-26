@@ -1,7 +1,7 @@
 # 部署与 CI/CD 说明
 
 > 对应工作流：[`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml)  
-> 在线地址：https://wgxwn-183-36-200-151.run.pinggy-free.link  
+> 在线地址：https://kdfar-183-36-200-151.run.pinggy-free.link  
 > Git 仓库：<https://github.com/Me10dy66666666/sparklink-club-recruitment>
 
 ## 1. 流水线总览
@@ -80,7 +80,7 @@ Tests run: 27, Failures: 6, Errors: 0, Skipped: 0
 - **运行链接**：https://github.com/Me10dy66666666/sparklink-club-recruitment/actions/runs/51830897022
 - **关键时间点与结果**：`lint` 2026-12-26 02:41:48–02:42:02（14s）→ `test` 02:42:08–02:42:46（38s，27/27 通过）→ `build` 02:42:51–02:43:54（1m3s，jar + Docker 镜像构建）→ `deploy` 02:43:57–02:44:24（27s：写入 .env、标记 `sparklink:previous`、`docker compose up -d --build` 重建 `sparklink-app`、`/health` 返回 `UP`、`/api/clubs` 冒烟返回 2100 字节）→ 总耗时 2m43s，运行结论 Success。
 - **截图**：`docs/screenshots/11-ci-success.png`
-- **线上验证**：`/health` 返回 `200`、`status=UP`、`checks.database=UP`；公网首页、演示账号、招新小助手兜底回答可用。部署日志节选见 `docs/evidence/ci-deploy-log.txt`。
+- **线上验证**：`/health` 返回 `200`、`status=UP`、`checks.database=UP`；公网首页、演示账号、招新小助手兜底回答可用。部署日志节选见 `docs/evidence/ci-deploy-success-log.txt`。
 
 ### 4.3 补充：首次部署时被脚本细节拦下的一次真实失败
 
@@ -107,14 +107,16 @@ curl.exe : curl: (52) Empty reply from server
 ## 5. 公网访问与 HTTPS
 
 - 本机 Docker Compose 生产环境监听 `127.0.0.1:8080`（仅本机回环，不直接暴露数据库）。
-- 使用 Pinggy 免费 SSH 反向隧道暴露 HTTPS 公网地址（2026-12-26 02:58 UTC+8 启动）：
+- 使用 Pinggy 免费 SSH 反向隧道暴露 HTTPS 公网地址（2026-12-26 12:05 UTC+8 重启）：
 
 ```bash
 ssh -p 443 -o StrictHostKeyChecking=no -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
-  -R0:localhost:8080 a.pinggy.io
+  -R0:127.0.0.1:8080 a.pinggy.io
 ```
 
-- 当前公网地址：https://wgxwn-183-36-200-151.run.pinggy-free.link；`/health` 公网验证：HTTP 200，`{"status":"UP","service":"sparklink","version":"1.0.0","checks":{"database":"UP","ai":"FALLBACK_ONLY"}}`（截图为真实浏览器访问公网 `/health`）。
+- 说明：回环转发目标必须写成 `127.0.0.1:8080`。Windows OpenSSH 会把 `localhost` 优先解析为 `::1`，应用容器只绑定 IPv4 回环，此时隧道虽显示建立成功，但真实请求会被重置为空响应；改成显式 IPv4 后恢复正常。
+
+- 当前公网地址：https://kdfar-183-36-200-151.run.pinggy-free.link；`/health` 公网验证：HTTP 200，`{"status":"UP","service":"sparklink","version":"1.0.0","checks":{"database":"UP","ai":"FALLBACK_ONLY"}}`（截图为真实浏览器访问公网 `/health`）。
 - 说明：该免费隧道无需账号、全程 HTTPS，但单次有效期约 60 分钟，浏览器首次访问需点击免费提示页的「Enter site」（会写入 Cookie，之后直接进入应用）；curl 等非浏览器客户端直接拿到应用响应。隧道到期后重跑命令会得到新 URL，需要同步更新 README 顶部与实训报告。它是“真实公网可达”的演示入口，不等同于带 SLA 的云托管；长期运行可改为自有域名 Cloudflare Named Tunnel 或云服务器 + 反向代理（应用无需修改，继续监听 8080 即可）。
 - 补充：最初尝试 `cloudflared tunnel --url ...` 时，Cloudflare 快速隧道分配接口返回 `429`（共享出口限流），因此最终采用 Pinggy SSH 隧道；两种方式都只是主机侧入口，不影响应用与 CI/CD。
 - 由于经反向代理，`server.forward-headers-strategy=native` 使容器能识别 HTTPS 与客户端协议；Session Cookie 与 CSRF 在同源 HTTPS 下工作正常。

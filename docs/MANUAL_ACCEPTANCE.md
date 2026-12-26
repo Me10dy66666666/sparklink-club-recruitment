@@ -1,6 +1,6 @@
 # 手工验收清单
 
-- 验收环境：线上公网地址 https://wgxwn-183-36-200-151.run.pinggy-free.link / 本机 `http://127.0.0.1:8080`（Docker Compose：Spring Boot + MySQL 8）
+- 验收环境：线上公网地址 https://kdfar-183-36-200-151.run.pinggy-free.link / 本机 `http://127.0.0.1:8080`（Docker Compose：Spring Boot + MySQL 8）
 - 验收日期：2026-12-26
 - 验收人：项目作者（使用 Chrome 实际浏览器 + 命令行逐步操作；AI 辅助记录结果）
 - 浏览器：Google Chrome（桌面 1440×920；移动模拟 390×844）

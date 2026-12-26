@@ -3,9 +3,9 @@
 > 把热爱，招进同一束光里。  
 > 一个基于 **Java / Spring Boot + MySQL + 原生 JavaScript** 的高校社团招新平台，内置可降级的招新问答 Agent，并用 **Docker Compose + GitHub Actions** 跑通从提交到上线的完整 CI/CD 流程。
 
-- **系统线上地址（HTTPS）**：https://wgxwn-183-36-200-151.run.pinggy-free.link
+- **系统线上地址（HTTPS）**：https://kdfar-183-36-200-151.run.pinggy-free.link
 - **Git 仓库地址**：<https://github.com/Me10dy66666666/sparklink-club-recruitment>
-- **健康检查**：https://wgxwn-183-36-200-151.run.pinggy-free.link/health
+- **健康检查**：https://kdfar-183-36-200-151.run.pinggy-free.link/health
 - **实训方向**：校园服务 · 社团招新
 
 > 公网入口由 Pinggy 免费 SSH 反向隧道（HTTPS 终止）转发至本机 Docker Compose 生产环境（`sparklink-app:8080`）；免费隧道单次有效期为 60 分钟，首次在浏览器打开需点击一次「Enter site」，到期后重新启动隧道即可获得新地址。生产环境由自托管 GitHub Actions Runner 在 `main` 分支流水线全部通过后自动执行 `docker compose up -d --build` 部署；MySQL 数据位于命名卷 `sparklink_mysql_data`。若隧道进程停止，本机 `http://localhost:8080` 仍可访问，按[部署章节](#部署与回滚)重新启动隧道即可。
@@ -282,11 +282,13 @@ LLM_RATE_LIMIT_PER_MINUTE=15
 
 ```bash
 # 本机 Docker 生产环境已监听 127.0.0.1:8080；执行后终端会打印 https://xxx.pinggy-free.link 公网地址
+# 必须显式写 127.0.0.1：Windows OpenSSH 把 localhost 解析为 ::1，而应用只监听 IPv4 回环，
+# 写成 localhost 时隧道能建立但转发请求会得到空响应（ERR_EMPTY_RESPONSE）
 ssh -p 443 -o StrictHostKeyChecking=no -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
-  -R0:localhost:8080 a.pinggy.io
+  -R0:127.0.0.1:8080 a.pinggy.io
 ```
 
-当前公网地址记录在本文顶部与实训报告中，启动时间为 2026-12-26 02:58（UTC+8）。该免费隧道无需账号、全程 HTTPS，但单次有效期约 60 分钟，且浏览器首次访问会出现免费隧道提示页，点击「Enter site」后即进入系统（后续同一浏览器不再提示）。隧道到期或进程退出后重新执行上方命令即可，新地址需同步更新到本文顶部与报告；若需要长期固定域名，可替换为自有域名的 Cloudflare Named Tunnel 或云服务器反向代理，无需修改应用代码。
+当前公网地址记录在本文顶部与实训报告中，最近一次启动时间为 2026-12-26 12:05（UTC+8）。该免费隧道无需账号、全程 HTTPS，但单次有效期约 60 分钟，且浏览器首次访问会出现免费隧道提示页，点击「Enter site」后即进入系统。隧道到期或进程退出后重新执行上方命令即可，新地址需同步更新到本文顶部与报告；若需要长期固定域名，可替换为自有域名的 Cloudflare Named Tunnel 或云服务器反向代理，无需修改应用代码。
 
 ---
 
