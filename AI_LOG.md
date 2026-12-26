@@ -233,7 +233,8 @@ ISSUES []
 - **修正**：改为 `-R0:127.0.0.1:8080` 重新建立隧道，得到新 HTTPS 地址；通过真实 Chrome 点击提示页后重拍线上首页与 `/health` 截图（`docs/screenshots/01-home.png`、`07-health-public.png`）；用脚本经公网验证 `/health` 返回 `UP`、`student / Student@123` 登录成功、招新小助手「零基础可以加入吉他社吗？」返回 `FALLBACK` 且来源为木吉他入门班。
 - **同步**：README、`docs/CI_CD.md`、`docs/MANUAL_ACCEPTANCE.md` 的公网地址与隧道命令更新为当前值；报告中的班级/学号/姓名等个人信息保留占位符，由本人填写后再按规范重命名。
 - **补记（运行 #5）**：更新文档后推送的提交 1fb3282 在 deploy 的 `Checkout source` 步骤失败，日志为 `Failed to connect to github.com:443 over proxy 127.0.0.1`——机器上残留的全局 git 代理已停止，且本地 DNS 解析的 GitHub 地址不可达。修复：在 deploy job 上以 `GIT_CONFIG_*` 环境变量局部清空代理，并用 `http.curloptResolve` 固定实测可达的接入 IP（不改机器全局配置，也不影响 lint/test/build），重新提交后流水线全绿。
-- **教训**：隧道“进程存活”不等于“链路可用”，应直接验证业务请求；跨平台回环地址要写死 `127.0.0.1` 而不是 `localhost`；本机代理与 DNS 也是自托管 CI 的依赖项，应做 job 级隔离而不是依赖机器全局状态。
+- **补记（运行 #6）**：运行 #6 的 lint、test 通过，但 build 的 `docker build` 步骤在 43 秒后失败——GitHub 托管 Runner 位于海外，拉取 Dockerfile 默认的国内镜像源 `docker.m.daocloud.io` 不稳定（同一工作流 4 分钟前的运行 #5 构建成功）。修复：build job 显式传入 `--build-arg MAVEN_IMAGE=maven:3.9-eclipse-temurin-17 --build-arg JRE_IMAGE=eclipse-temurin:17-jre` 使用官方基础镜像，本地与自托管部署仍保留国内源默认值。
+- **教训**：隧道“进程存活”不等于“链路可用”，应直接验证业务请求；跨平台回环地址要写死 `127.0.0.1` 而不是 `localhost`；本机代理、DNS 与镜像源都是 CI 的外部依赖，应做 job 级隔离与可覆盖配置，而不是依赖环境全局状态。
 
 ---
 

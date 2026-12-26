@@ -88,7 +88,9 @@ jobs:
           path: target/sparklink.jar
           retention-days: 7
       - name: Build production container image
-        run: docker build -t "sparklink:${GITHUB_SHA::7}" .
+        # GitHub 托管 Runner 位于海外，直接使用 Docker Hub 官方基础镜像，避免国内镜像源抖动导致构建失败；
+        # 本地与自托管部署仍使用 Dockerfile 的默认镜像源（可通过 build-arg 覆盖）。
+        run: docker build --build-arg MAVEN_IMAGE=maven:3.9-eclipse-temurin-17 --build-arg JRE_IMAGE=eclipse-temurin:17-jre -t "sparklink:${GITHUB_SHA::7}" .
 
   deploy:
     name: deploy

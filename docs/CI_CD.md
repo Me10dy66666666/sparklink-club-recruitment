@@ -32,7 +32,7 @@ push / PR
 | 权限 | `permissions.contents: read`（最小权限） |
 | lint job | Ubuntu + JDK 17 + Node 20：`mvn -B -ntp checkstyle:check`、`node --check src/main/resources/static/app.js` |
 | test job | `mvn -B -ntp test`；27 条测试，H2 内存库；`always()` 上传 `target/surefire-reports/`（保留 7 天） |
-| build job | `mvn -B -ntp -DskipTests package`、上传 `target/sparklink.jar`、`docker build -t sparklink:<sha7> .` 验证生产镜像可构建 |
+| build job | `mvn -B -ntp -DskipTests package`、上传 `target/sparklink.jar`、`docker build --build-arg MAVEN_IMAGE=maven:3.9-eclipse-temurin-17 --build-arg JRE_IMAGE=eclipse-temurin:17-jre -t sparklink:<sha7> .` 验证生产镜像可构建（海外托管 Runner 直连 Docker Hub 官方镜像，避开国内镜像源抖动） |
 | deploy job | `needs: [lint, test, build]`；`if: github.event_name == 'push' && github.ref == 'refs/heads/main'`；`runs-on: [self-hosted, windows, sparklink-deploy]` |
 | 失败阻断 | `deploy` 依赖前三个 job 全部成功；任一 lint/测试/构建失败，`build` 或 `deploy` 直接 skipped，线上保持上一版本；PR 即使全绿也不会部署 |
 | 部署方式 | 自托管 Runner 上 `docker compose up -d --build --remove-orphans`；部署前将当前镜像标记为 `sparklink:previous` |
